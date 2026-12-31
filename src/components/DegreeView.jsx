@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Code2,
   Compass,
+  Cpu,
   GraduationCap,
   HelpCircle,
   Layers,
@@ -16,8 +17,10 @@ import {
 } from 'lucide-react';
 import { ALL_SEMESTER_COURSES, SEMESTER_SUMMARIES } from '../data/coursesIndex.js';
 import { ALL_ELECTIVES } from '../data/electivesData.js';
+import { getDeepResearch } from '../data/deepResearch/index.js';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { CodeBlock } from './layout/CodeBlock.jsx';
+import { DeepResearchPanel } from './layout/DeepResearchPanel.jsx';
 
 const CATEGORY_OPTIONS = ['All', 'Core SE', 'CS & Systems', 'Math & Science', 'Humanities & Comms', 'Electives & FYP'];
 const ELECTIVE_TRACKS = ['All', 'Architecture & Code', 'Quality & Security', 'Management & Strategy', 'Data & AI'];
@@ -102,7 +105,7 @@ export function DegreeView({ initialParams }) {
     }
     return null;
   });
-  const [detailTab, setDetailTab] = useState('reality');
+  const [detailTab, setDetailTab] = useState('deep');
 
   useEffect(() => {
     if (initialParams?.subTab === 'electives') setSubMode('electives');
@@ -116,7 +119,7 @@ export function DegreeView({ initialParams }) {
         setActiveCourseCode(initialParams.itemId);
         setActiveElectiveId(null);
       }
-      setDetailTab('reality');
+      setDetailTab('deep');
     }
   }, [initialParams]);
 
@@ -176,7 +179,10 @@ export function DegreeView({ initialParams }) {
     const isDone = completedItems.includes(itemKey);
     const saved = isBookmarked(isElective ? 'elective' : 'course', itemId);
 
+    const deepResearch = getDeepResearch(itemId);
+
     const tabs = [
+      { id: 'deep', label: 'Deep Internals', icon: Cpu },
       { id: 'reality', label: 'Kya & Kyun', icon: Compass },
       { id: 'story', label: 'Kahani', icon: Sparkles },
       { id: 'situations', label: 'Situations', icon: AlertTriangle },
@@ -285,6 +291,10 @@ export function DegreeView({ initialParams }) {
         </div>
 
         {/* Tab Panels */}
+        {detailTab === 'deep' && (
+          <DeepResearchPanel key={itemId} research={deepResearch} />
+        )}
+
         {detailTab === 'reality' && (
           <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
             <div>
@@ -544,7 +554,7 @@ export function DegreeView({ initialParams }) {
                 type="button"
                 onClick={() => {
                   setActiveCourseCode(c.code);
-                  setDetailTab('reality');
+                  setDetailTab('deep');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500 p-4 space-y-2 transition-all cursor-pointer group"
@@ -589,7 +599,7 @@ export function DegreeView({ initialParams }) {
                 type="button"
                 onClick={() => {
                   setActiveElectiveId(el.id);
-                  setDetailTab('reality');
+                  setDetailTab('deep');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-teal-500 p-4 space-y-2 transition-all cursor-pointer group"

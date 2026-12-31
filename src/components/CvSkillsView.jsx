@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Code2,
   Compass,
+  Cpu,
   FolderTree,
   HelpCircle,
   Layers,
@@ -13,8 +14,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ALL_CV_SKILLS } from '../data/cvSkillsIndex.js';
+import { getDeepResearch } from '../data/deepResearch/index.js';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { CodeBlock } from './layout/CodeBlock.jsx';
+import { DeepResearchPanel } from './layout/DeepResearchPanel.jsx';
 
 const SKILL_CATEGORIES = [
   'All',
@@ -101,12 +104,12 @@ export function CvSkillsView({ initialParams }) {
   });
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [search, setSearch] = useState('');
-  const [detailTab, setDetailTab] = useState('when');
+  const [detailTab, setDetailTab] = useState('deep');
 
   useEffect(() => {
     if (initialParams?.itemId && ALL_CV_SKILLS.some((s) => s.id === initialParams.itemId)) {
       setSelectedId(initialParams.itemId);
-      setDetailTab('when');
+      setDetailTab('deep');
     }
   }, [initialParams]);
 
@@ -144,7 +147,10 @@ export function CvSkillsView({ initialParams }) {
     const isDone = completedItems.includes(skillKey);
     const saved = isBookmarked('skill', activeSkill.id);
 
+    const deepResearch = getDeepResearch(activeSkill.id);
+
     const tabs = [
+      { id: 'deep', label: 'Deep Internals', icon: Cpu },
       { id: 'when', label: 'Kab, Q & Projects', icon: Compass },
       { id: 'structure', label: 'Code Structure & Elements', icon: FolderTree },
       { id: 'story', label: 'Kahani & Situations', icon: Sparkles },
@@ -238,6 +244,10 @@ export function CvSkillsView({ initialParams }) {
             );
           })}
         </div>
+
+        {detailTab === 'deep' && (
+          <DeepResearchPanel key={activeSkill.id} research={deepResearch} />
+        )}
 
         {detailTab === 'when' && (
           <div className="space-y-4">
@@ -437,7 +447,7 @@ export function CvSkillsView({ initialParams }) {
               type="button"
               onClick={() => {
                 setSelectedId(sk.id);
-                setDetailTab('when');
+                setDetailTab('deep');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-500 p-4 space-y-2 transition-all cursor-pointer group"

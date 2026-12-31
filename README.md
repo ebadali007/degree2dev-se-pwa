@@ -12,7 +12,7 @@ A modern, **mobile-first, 100% offline-capable Progressive Web App (PWA)** built
    - Official SMIU 130 Credit Hours breakdown (`2-0`, `2-1`, `3-0`, `3-1`, `0-3` FYP).
 2. **SMIU BS-SE Complete Curriculum Explorer (All 8 Semesters — 42 Courses):**
    - Covers every course code and title from `SEN101` through `SEN408` (`https://www.smiu.edu.pk/software-engineering/bs-software-engineering`), including University Electives and SE Supporting slots.
-   - Every course includes: **Kya & Kyun (Reality Check)**, **Kahani (Story)**, **Real-Life Situations**, **Detailed Code/Architecture Examples**, **Interview Weak vs. Strong Answers**, and **Interactive Quiz**.
+   - Every course includes: **Deep Internals (Why Invented, Under The Hood RAM/CPU/Engine Mechanics, Visual Execution Traces, Core Concept Pillars, Myths vs. Truth)**, **Kya & Kyun (Reality Check)**, **Kahani (Story)**, **Real-Life Situations**, **Detailed Code/Architecture Examples**, **Interview Weak vs. Strong Answers**, and **Interactive Quiz**.
 3. **All 16 Official SMIU SE Electives Lab:**
    - Deep breakdowns of Design Patterns, SQA & Testing, SE Economics, SPM, Formal Methods, Software Architecture, SQE, SRE, SD Methodologies, Security Testing & Code Assessment, SOA, Verification Techniques, Data Warehouse, Visual Programming, Data Mining, and Game Developments.
 4. **CV Skills & Core Languages Mastery (14 Skills):**

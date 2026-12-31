@@ -1,0 +1,422 @@
+export const SIMULATION_SCENARIOS = [
+  {
+    id: 'sim-cors',
+    title: 'Postman Par 200 OK, Browser React Se Red CORS Error!',
+    tag: 'CEN303 Networks + REST APIs',
+    difficulty: 'Common Production Bug',
+    situation:
+      'Tumne PHP/Node par `/api/products` endpoint banaya aur Postman mein test kiya — perfect JSON aaya! Jaise hi `http://localhost:5173` React app se `fetch()` chalaya, console mein error aaya: `Access to fetch has been blocked by CORS policy`. Deadline 2 ghante baad hai. Pehla sahi engineering action kya loge?',
+    options: [
+      'React mein `mode: "no-cors"` laga kar response parhna shuru kar doonga',
+      'Backend response headers mein explicitly allowed Origin (`Access-Control-Allow-Origin`), Methods aur `OPTIONS` preflight handling add karunga (ya dev mein Vite proxy use karunga)',
+      'WordPress reinstall kar doonga',
+      'Client ko bolunga Chrome extension install kare CORS off karne ke liye',
+    ],
+    correctIndex: 1,
+    debrief:
+      'CORS (Cross-Origin Resource Sharing) browser ki Same-Origin security hai — Postman par nahi lagti kyunki Postman browser nahi hai! `no-cors` response body ko opaque/unreadable bana deta hai, aur Chrome extension sirf local machine hack hai. Sahi fix hamesha Backend par explicit allowed origin + `OPTIONS` preflight 204/200 headers bhejna hai!',
+    relatedCourse: 'CEN303',
+  },
+  {
+    id: 'sim-double-order',
+    title: 'Slow 4G Par Customer Ne "Pay Now" 2 Baar Daba Diya — Double Order Ban Gaya!',
+    tag: 'SEN203 HCI + SOA Idempotency',
+    difficulty: 'High-Impact E-Commerce Bug',
+    situation:
+      'WooCommerce / Custom checkout par Pakistani 3G/4G slow hone par user 2 baar tap karta hai aur 2 orders + 2 JazzCash requests chali jaati hain. Isay frontend aur backend DONO layers par kaise permanent fix karoge?',
+    options: [
+      'Sirf CSS color change kar doonga',
+      'Frontend par submit click hote hi `isSubmitting` lock + spinner lagao (HCI) AND backend par unique `Idempotency-Key` header/DB unique constraint check karo',
+      'Button text chota kar doonga',
+      'Sirf `alert("Wait")` lagaoonga',
+    ],
+    correctIndex: 1,
+    debrief:
+      'Sirf frontend disable kaafi nahi hota (network retries ya multi-tab se phir bhi duplicate aa sakta hai). Sirf backend check se UX bura lagta hai. Pro Engineering = Frontend UX lock (SEN203 Visibility of System Status) + Backend Idempotency Key (SEN308 / SOA)!',
+    relatedCourse: 'SEN203',
+  },
+  {
+    id: 'sim-dashboard-lag',
+    title: 'Analytics Dashboard 15,000 Rows Par 9 Seconds Hang Ho Jata Hai!',
+    tag: 'CSC102 DSA + React',
+    difficulty: 'Performance Rescue',
+    situation:
+      'Ebad ke Analytics Dashboard mein `orders` (15,000 items) ko `users` (4,000 items) ke saath map karke table render karni hai. Code mein `orders.map(o => ({ ...o, user: users.find(u => u.id === o.userId) }))` likha hai aur har keystroke filter par browser freeze ho raha hai.',
+    options: [
+      '`users` ko `new Map(users.map(u => [u.id, u]))` bana kar O(1) lookup karo + `useMemo` + search debounce + pagination lagao',
+      '`setTimeout` har item par lagao',
+      'Tailwind classes hata do',
+      'Users se bolna kam orders dalein',
+    ],
+    correctIndex: 0,
+    debrief:
+      '`.find()` inside `.map()` `O(n*m)` = 6 Crore comparisons bana raha tha! `Map` (`CSC102` Hash Table) `O(n+m)` = 19,000 ops par le aata hai, aur `useMemo` + Debounce + Pagination UI ko 60fps smooth rakhta hai!',
+    relatedCourse: 'CSC102',
+  },
+  {
+    id: 'sim-n-plus-1',
+    title: 'WordPress / SQL Category Page 500 Products Par 12 Seconds Load Le Raha Hai!',
+    tag: 'CSC201 Database + WordPress',
+    difficulty: 'Backend Bottleneck',
+    situation:
+      'Slow query log mein dikha ke Category page par 1 query products fetch karti hai aur loop ke andar 500 alag SQL queries har product ki meta/rating nikal rahi hain.',
+    options: [
+      'Server RAM 128GB kar do',
+      'N+1 Query Problem fix karo: SQL `JOIN` / `IN (...)` batch eager-loading + `WP_Query` mein `no_found_rows => true` + appropriate DB indexes lagao',
+      'Saare products delete kar do',
+      'HTML mein `<marquee>` lagao',
+    ],
+    correctIndex: 1,
+    debrief:
+      'Hardware badhana temporary bandage hai! Root cause **N+1 Query Trap (CSC201)** hai — 501 round-trips ke bajaye 1–2 indexed JOIN/batch queries load time 12s se 150ms par le aati hain.',
+    relatedCourse: 'CSC201',
+  },
+  {
+    id: 'sim-wp-wsod',
+    title: 'Custom WooCommerce Filter Lagane Par Poori Site White Screen Ho Gayi!',
+    tag: 'WordPress Hooks + PHP Debugging',
+    difficulty: '2 AM Production Crisis',
+    situation:
+      'Tumne `functions.php` mein `add_filter("woocommerce_product_get_price", "custom_price");` add kiya aur ab product cards khali/white aa rahe hain. Kya check karoge?',
+    options: [
+      'Check karo ke filter callback modified `$price` `return` kar raha hai ya nahi, aur `WP_DEBUG_LOG` / PHP error logs dekho (kabhi live site par `WP_DEBUG_DISPLAY` on mat chhoro!)',
+      'Poora WordPress core delete karke reinstall karo',
+      'CSS file delete karo',
+      'Database drop karo',
+    ],
+    correctIndex: 0,
+    debrief:
+      'WordPress mein `add_filter` mein `return` bhoolna #1 silent killer hai, aur syntax fatal error `wp-content/debug.log` mein turant pakra jata hai without showing sensitive paths to public users!',
+    relatedSkill: 'wordpress',
+  },
+  {
+    id: 'sim-idor',
+    title: 'Security Tester Ne URL Mein `/api/invoices/88` Ki Jagah `87` Daal Kar Doosre Client Ka Invoice Khol Liya!',
+    tag: 'CSC302 Info Security',
+    difficulty: 'Critical Security Vulnerability',
+    situation:
+      'User valid JWT login token bhej raha tha (`401` pass ho gaya!), lekin server ne sirf `SELECT * FROM invoices WHERE id = ?` chalaya. Isay kya kehte hain aur fix kya hai?',
+    options: [
+      'Yeh CORS hai — origin allow kar do',
+      'Yeh IDOR / Broken Object Level Authorization hai — SQL aur API handler mein `AND user_id = :authenticatedUserId` ownership verify karo (fail par `403` ya `404`)',
+      'Yeh CSS bug hai',
+      'Base64 encode kar do ID ko bas',
+    ],
+    correctIndex: 1,
+    debrief:
+      'Base64/obfuscation security nahi hai! **AuthN (401)** ka matlab sirf login check hai; **AuthZ Ownership Check** zaroori hai har single resource query mein taake **IDOR (OWASP #1)** block ho.',
+    relatedCourse: 'CSC302',
+  },
+  {
+    id: 'sim-ai-slop',
+    title: 'Cursor / ChatGPT Ne Feature Bana Diya Par Code Mein `eval()` Aur Missing Error Boundary Hai!',
+    tag: 'AI Engineering + SEN301 Construction',
+    difficulty: 'AI Code Review Trap',
+    situation:
+      'Deadline aaj sham hai aur AI assistant ne 250 lines ka working analytics filter likh diya — bas ek jagah `dangerouslySetInnerHTML`, `any` type, aur uncleaned `setInterval` hai. Kya karoge?',
+    options: [
+      'Chal raha hai toh merge kar do, baad mein dekhenge',
+      'AI diff reject/refactor karo: XSS sink hatao, strict TS types + `useEffect` interval cleanup + boundary validation lagao, phir build & tests pass karo',
+      'Sirf `eslint-disable` upar laga do',
+      'AI tool uninstall kar do',
+    ],
+    correctIndex: 1,
+    debrief:
+      'AI speed deta hai, responsibility tumhari hai! Security (XSS), Type safety, aur OS memory leak (`clearInterval`) cleanup review karke merge karna hi Senior AI-Assisted Engineering hai.',
+    relatedSkill: 'ai-tools',
+  },
+  {
+    id: 'sim-scope-creep',
+    title: 'Client Fixed-Price Project Ke Beech Mein 4 Naye Modules "Choti Si Cheez" Bol Kar Maang Raha Hai!',
+    tag: 'SEN201 SRE + SEN401 SPM',
+    difficulty: 'Freelance Survival',
+    situation:
+      'Original $800 agreement mein Simple Portfolio + Contact Form tha. Ab client bol raha hai "Bas Blog CMS + Multi-language + Admin Login bhi daal do, yeh toh easy hai."',
+    options: [
+      'Chup chaap free mein kar do taake client khush rahe',
+      'Client ko block kar do',
+      'Polite SOW boundaries dikhao: original approved scope highlight karo, aur in 3 new items ko Phase 2 Change Request ke separate timeline & quote mein present karo',
+      'Aadha bana kar chhor do',
+    ],
+    correctIndex: 2,
+    debrief:
+      'SEN201 & SEN401 Scope Control: Politeness + Clarity professional respect banati hai! Out-of-scope additions ko separate Phase 2 milestone quote karne se client bhi clarity pata hai aur tum free labor se bachte ho.',
+    relatedCourse: 'SEN201',
+  },
+  {
+    id: 'sim-node-sync',
+    title: 'Node.js API Par `/export` Hit Hote Hi Baqi Saare Users Ki Login/Checkout Hang Ho Jati Hai!',
+    tag: 'Node.js Event Loop + OS (CSC202)',
+    difficulty: 'Backend Scalability Trap',
+    situation:
+      'Express Node.js server par 500 users normal use kar rahe the. Ek admin ne `/api/export-pdf` hit kiya jisme `fs.readFileSync("big.json")` aur heavy synchronous PDF loop likha tha — 6 seconds tak poori website freeze ho gayi!',
+    options: [
+      'HTML cache delete kar do',
+      'Synchronous `*Sync()` aur heavy CPU loop main Event Loop se hatao: async streams (`createReadStream`) aur heavy CPU kaam Worker Threads / background Queue mein offload karo',
+      'Har route par `setTimeout(1000)` lagao',
+      'CSS remove kar do',
+    ],
+    correctIndex: 1,
+    debrief:
+      'Node.js single-threaded main Event Loop par sab HTTP requests serve karta hai! Koi bhi synchronous file read ya heavy CPU computation main thread block karke baqi sab users ko 504 timeout de deti hai — async Streams aur Worker Threads/Queues isay fix karte hain.',
+    relatedSkill: 'nodejs',
+  },
+];
+
+export const INTERVIEW_FLASHCARDS = [
+  {
+    id: 'fc-1',
+    topic: 'OOP (CSC104)',
+    q: 'Encapsulation aur Abstraction mein kya exact difference hai?',
+    a: 'Abstraction design level par complexity hide karke sirf "kya karna hai" interface dikhata hai (e.g., `PaymentGateway.pay()`). Encapsulation data aur methods ko bundle karke `private` state ko direct invalid access se bachata hai.',
+    urduTip: 'Abstraction = Car ka Steering/Pedals (andar ka engine chupaya). Encapsulation = Fuel tank lock (direct haath daalna band).',
+  },
+  {
+    id: 'fc-2',
+    topic: 'DSA (CSC102)',
+    q: 'HashMap lookup O(1) kab aur kyun hota hai, aur worst-case kab O(n) ho sakta hai?',
+    a: 'Hash function key ko direct array bucket index mein map karta hai -> O(1) average. Agar bohot saari keys same bucket par collide karein (bad hash function / collision attack) toh bucket chain scan O(n) ho sakti hai.',
+    urduTip: 'Array mein dhoondhna = har kamra check karna O(n). HashMap = room number seedha nikalna O(1).',
+  },
+  {
+    id: 'fc-3',
+    topic: 'Database (CSC201)',
+    q: 'N+1 Query Problem kya hai aur SQL/WordPress mein kaise solve hoti hai?',
+    a: '1 query se N parent rows lena aur phir loop ke andar har row ke liye 1-1 extra child query chalana (N+1 round-trips). Fix: `JOIN`, `WHERE id IN (...)` batching, ya eager loading.',
+    urduTip: 'Dukaan par 10 baar akele jaa kar 1-1 toffee lane ke bajaye ek hi list le kar ek baar jao!',
+  },
+  {
+    id: 'fc-4',
+    topic: 'Database (CSC201)',
+    q: 'ACID properties mein se har letter kya guarantee deta hai?',
+    a: 'Atomicity (all-or-nothing rollback), Consistency (valid DB constraints preserved), Isolation (concurrent transactions ek doosre ko corrupt na karein), Durability (committed data crash ke baad bhi safe rahe).',
+    urduTip: 'Paisa kata aur order nahi bana -> Atomicity toot gayi! Transaction rollback isay bachata hai.',
+  },
+  {
+    id: 'fc-5',
+    topic: 'Networks (CEN303)',
+    q: 'HTTP `401`, `403`, `422`, `502` aur `504` mein kya farq hai?',
+    a: '401 = Unauthenticated (kaun ho? login karo). 403 = Forbidden (login ho par permission nahi). 422 = Validation fail. 502 = Upstream server crashed/bad reply. 504 = Upstream server timed out (slow DB/API).',
+    urduTip: '401 = Gate par ID card nahi. 403 = ID card hai par VIP room allowed nahi.',
+  },
+  {
+    id: 'fc-6',
+    topic: 'Networks (CEN303)',
+    q: 'CORS error Postman par kyun nahi aata jabke Browser mein aata hai?',
+    a: 'CORS browser ki Same-Origin Policy security enforcement hai taake unauthorized sites user ke browser credentials se cross-origin APIs read na karein. Postman browser sandbox nahi hai.',
+    urduTip: 'CORS browser ka guard hai — fix hamesha Backend headers (`Access-Control-Allow-Origin`) par hota hai.',
+  },
+  {
+    id: 'fc-7',
+    topic: 'Security (CSC302)',
+    q: 'SQL Injection aur XSS mein kya difference hai aur dono kaise rukte hain?',
+    a: 'SQLi mein attacker SQL syntax inject karke DB attack karta hai (fix: Prepared Statements). XSS mein attacker `<script>` HTML mein inject karke user browser session chori karta hai (fix: Output escaping `esc_html`, sanitize, `HttpOnly` cookies).',
+    urduTip: 'SQLi = Server DB par hamla. XSS = User ke browser par hamla.',
+  },
+  {
+    id: 'fc-8',
+    topic: 'Security (CSC302)',
+    q: 'JWT ko `localStorage` vs `HttpOnly` Cookie mein store karne ke pros/cons kya hain?',
+    a: '`localStorage` JS se readable hai toh koi bhi XSS script token chura sakti hai. `HttpOnly; Secure; SameSite` cookie JS se hidden rehti hai (XSS safe!), bas `SameSite`/CSRF token handle karna hota hai.',
+    urduTip: 'Sensitive auth session hamesha `HttpOnly` cookie mein safer hota hai.',
+  },
+  {
+    id: 'fc-9',
+    topic: 'React.js',
+    q: 'React `useEffect` mein cleanup function kab chalta hai aur kyun zaroori hai?',
+    a: 'Cleanup function component unmount hone par AUR har dependency re-run se PEHLE chalta hai — timers clear karne, listeners remove karne aur `AbortController` se stale API calls cancel karne ke liye mandatory hai.',
+    urduTip: 'Kamre se nikalne se pehle light/AC band karna = Memory Leak aur Race Condition rokna!',
+  },
+  {
+    id: 'fc-10',
+    topic: 'React.js',
+    q: 'React mein Derived State ke liye `useEffect` + `setState` anti-pattern kyun hai?',
+    a: 'Isse unnecessary extra render cycle chalta hai aur state out-of-sync ho sakti hai. Jo cheez props/state se compute ho sake (filtered list, total price), usay directly render mein (ya `useMemo` se) compute karo.',
+    urduTip: 'Agar `price` aur `qty` hain toh `total` state mein mat rakho — `price * qty` seedha nikalo!',
+  },
+  {
+    id: 'fc-11',
+    topic: 'Next.js',
+    q: 'Next.js App Router mein Server Components vs Client Components kab use karein?',
+    a: 'Default Server Component rakho (DB/API fetch, secrets, SEO, 0KB client JS). `"use client"` sirf chote interactive leaf components par lagao jahan `useState`, `useEffect`, event listeners ya `window` chahiye.',
+    urduTip: 'Page server par pakao, sirf clickable buttons/forms par client lagao!',
+  },
+  {
+    id: 'fc-12',
+    topic: 'Next.js',
+    q: 'SSR, SSG aur ISR mein kya farq hai?',
+    a: 'SSG build par ek baar HTML banata hai. SSR har request par fresh HTML server par banata hai. ISR static CDN speed deta hai aur background mein `revalidate` seconds ke baad silently fresh page regenerate karta hai.',
+    urduTip: '10,000 products store ke liye ISR sabse bada blessing hai!',
+  },
+  {
+    id: 'fc-13',
+    topic: 'TypeScript',
+    q: '`any` aur `unknown` mein kya farq hai?',
+    a: '`any` compiler ki saari type checking band kar deta hai (unsafe). `unknown` bhi kuch bhi accept karta hai lekin use karne se pehle explicit type narrowing (`typeof`, `instanceof`, schema check) force karta hai.',
+    urduTip: '`any` = aankh band karna. `unknown` = pehle check karo phir haath lagao.',
+  },
+  {
+    id: 'fc-14',
+    topic: 'JavaScript',
+    q: 'Event Loop mein Call Stack, Microtasks (Promises) aur Macrotasks (`setTimeout`) ki execution priority kya hai?',
+    a: '1. Pehle poora synchronous Call Stack khali hota hai -> 2. Phir poori Microtask Queue (Promises, `queueMicrotask`) drain hoti hai -> 3. Phir ek Macrotask (`setTimeout`, UI click) chalta hai, aur loop repeat hota hai.',
+    urduTip: 'Promise hamesha `setTimeout(..., 0)` se PEHLE chalta hai!',
+  },
+  {
+    id: 'fc-15',
+    topic: 'WordPress / PHP',
+    q: 'WordPress mein `add_action` aur `add_filter` mein kya farq hai?',
+    a: 'Action specific lifecycle hook par extra code run karta hai (kuch return nahi karta). Filter value receive karke modify karke HAMESHA return karta hai — return miss hone par data gayab ho jata hai.',
+    urduTip: 'Action = Kaam karo. Filter = Cheez badal kar wapas do!',
+  },
+  {
+    id: 'fc-16',
+    topic: 'Software Eng (SEN102/206)',
+    q: 'High Cohesion aur Low Coupling kya hai?',
+    a: 'High Cohesion = Ek module ke andar sab functions ek hi focused responsibility ke hon. Low Coupling = Modules ke beech kam dependency taake ek module badalne se baqi na tootein.',
+    urduTip: 'Kitchen aur Bathroom alag kamre hon (Cohesion) aur ek ka pipe badalne par doosri deewar na gire (Low Coupling).',
+  },
+  {
+    id: 'fc-17',
+    topic: 'Quality Eng (SEN302)',
+    q: 'Verification aur Validation mein kya farq hai?',
+    a: 'Verification = "Are we building the product right?" (Code reviews, static checks, unit tests matching specs). Validation = "Are we building the RIGHT product?" (Real user acceptance & solving actual need).',
+    urduTip: 'Blueprint ke mutabiq ghar sahi bana = Verification. Ghar mein rehne wala khush hai = Validation.',
+  },
+  {
+    id: 'fc-18',
+    topic: 'OS (CSC202)',
+    q: 'Process aur Thread mein kya difference hai?',
+    a: 'Process isolated virtual memory aur OS resources rakhta hai (crash isolation). Threads ek hi process ke andar rehte hain aur shared heap memory use karte hain (lightweight context switch, lekin race-condition risks).',
+    urduTip: '2 Chrome windows/tabs = Processes. Ek app mein UI + Background download = Threads.',
+  },
+  {
+    id: 'fc-19',
+    topic: 'Re-Engineering (SEN403)',
+    q: 'Legacy app modernize karne ke liye Strangler Fig Pattern kya hai?',
+    a: 'Poori purani app ek raat mein delete karke rewrite karne ke bajaye, proxy/router ke zariye feature-by-feature naye modern stack par migrate karna jab tak purana system safely retire na ho jaye.',
+    urduTip: 'Chalti gaadi ka engine safe stops par piece-by-piece upgrade karna bina business band kiye!',
+  },
+  {
+    id: 'fc-20',
+    topic: 'AI Workflow',
+    q: 'AI coding tools (Claude/Cursor/Antigravity) use karte hue quality aur security kaise ensure karte ho?',
+    a: 'Spec-first clear requirements + strict TS types/rules files de kar context anchor karna, chote diffs review karna, package existence & OWASP checks verify karna, aur build + boundary unit tests khud pass karwana.',
+    urduTip: 'AI Co-pilot hai, Pilot-in-Command aur accountability HAMESHA engineer ki hoti hai!',
+  },
+  {
+    id: 'fc-21',
+    topic: 'Python',
+    q: 'Python mein Mutable Default Argument bug (`def f(x, arr=[]):`) kya hota hai aur GIL kya karta hai?',
+    a: 'Default list `[]` function define hone par sirf EK baar banti hai aur har call mein mutate hoti rehti hai (fix: `arr=None`). GIL (Global Interpreter Lock) CPython mein ek process ke andar bytecode threads serialize karta hai — CPU parallelism ke liye `multiprocessing` use karte hain.',
+    urduTip: 'Function default mein `[]` ya `{}` kabhi mat likho — hamesha `None` le kar andar create karo!',
+  },
+  {
+    id: 'fc-22',
+    topic: 'Java',
+    q: 'Java mein Strings compare karte waqt `==` ke bajaye `.equals()` kyun use karte hain?',
+    a: '`==` object ke heap memory references compare karta hai, jabke `.equals()` (ya null-safe `Objects.equals(a, b)`) actual character content compare karta hai. DB/API se aane wali dynamic Strings alag memory addresses par hoti hain.',
+    urduTip: '`==` check karta hai dono ek hi ghar mein rehte hain kya; `.equals()` check karta hai dono ki shakal same hai kya!',
+  },
+  {
+    id: 'fc-23',
+    topic: 'Node.js',
+    q: 'Node.js I/O-heavy apps mein fast kyun hai aur CPU-heavy tasks mein kab slow ho jata hai?',
+    a: 'Node.js non-blocking Event Loop + libuv thread pool use karta hai jisse thousands of concurrent network/DB I/O connections low memory mein chalte hain. Lekin synchronous heavy CPU loops main Event Loop thread ko block karke saare requests freeze kar dete hain (fix: Worker Threads / Queue).',
+    urduTip: '1 waiter (Event Loop) 50 tables ke orders le kar kitchen (libuv/DB) ko de sakta hai — lekin khud pyaaz kaatne baith gaya toh sab tables wait karengi!',
+  },
+];
+
+export const CHEAT_SHEETS = [
+  {
+    id: 'cs-bigo',
+    title: 'Big-O Complexity Cheat Sheet (DSA CSC102)',
+    badge: 'Performance',
+    rows: [
+      { label: 'O(1) Constant', detail: 'HashMap `.get()`, Array `arr[i]`, Stack push/pop -> 10 or 10M items, same instant speed!' },
+      { label: 'O(log n) Logarithmic', detail: 'Binary Search, SQL B-Tree Index -> 1,000,000 rows mein max ~20 steps!' },
+      { label: 'O(n) Linear', detail: 'Single loop (`map`, `filter`, `reduce`) -> Proportional to data size.' },
+      { label: 'O(n log n) Linearithmic', detail: 'Efficient Sorting (`Array.sort` Timsort/MergeSort).' },
+      { label: 'O(n^2) Quadratic', detail: 'Nested loops (`.find()` inside `.map()`) -> 10K items = 100M ops (DANGER!)' },
+    ],
+  },
+  {
+    id: 'cs-http',
+    title: 'HTTP Verbs & Status Codes Radar (CEN303 + REST)',
+    badge: 'Networking',
+    rows: [
+      { label: 'GET / POST / PATCH / DELETE', detail: 'Read (safe) / Create / Partial Update / Remove.' },
+      { label: '200 / 201 / 204', detail: 'OK / Created (new record) / No Content (clean delete).' },
+      { label: '400 / 401 / 403 / 404 / 422 / 429', detail: 'Bad Request / Login Needed / Permission Denied / Missing / Validation Failed / Rate Limited.' },
+      { label: '500 / 502 / 504', detail: 'Server Crash / Bad Proxy Reply / Gateway Timeout (slow DB/API).' },
+    ],
+  },
+  {
+    id: 'cs-solid',
+    title: 'SOLID Architecture Principles (CSC206)',
+    badge: 'Architecture',
+    rows: [
+      { label: 'S — Single Responsibility', detail: 'Ek component/class ek kaam kare (API fetch, formatting, UI render alag).' },
+      { label: 'O — Open / Closed', detail: 'Naya feature add karne ke liye purana tested code modify na karna pare (Strategy/Plugins).' },
+      { label: 'L — Liskov Substitution', detail: 'Subtype bina contract break kiye parent type replace kar sake.' },
+      { label: 'I — Interface Segregation', detail: 'Component ko sirf wahi props/interface do jo usay chahiye, 50-field blob nahi.' },
+      { label: 'D — Dependency Inversion', detail: 'Business logic concrete SDK/CMS par nahi, abstract interface/adapter par depend kare.' },
+    ],
+  },
+  {
+    id: 'cs-sql',
+    title: 'SQL Normalization & Joins (CSC201)',
+    badge: 'Database',
+    rows: [
+      { label: '1NF (First Normal Form)', detail: 'Atomic cell values — ek column mein `"a, b, c"` list mat rakho!' },
+      { label: '2NF (Second Normal Form)', detail: 'Har non-key column poori composite key par depend kare (no partial dependency).' },
+      { label: '3NF (Third Normal Form)', detail: 'Non-key column doosre non-key column par depend na kare (no transitive dependency).' },
+      { label: 'INNER JOIN vs LEFT JOIN', detail: 'INNER = sirf matching rows dono tables mein. LEFT = saari left rows + matching right (ya NULL).' },
+      { label: 'Index Golden Rule', detail: 'FKs, `WHERE`, aur `ORDER BY` columns par B-Tree index lagao; write-heavy random columns par mat lagao.' },
+    ],
+  },
+  {
+    id: 'cs-react',
+    title: 'React Hooks & Re-Render Rules',
+    badge: 'React.js',
+    rows: [
+      { label: 'Never Mutate State', detail: 'Always return new array/object reference: `[...arr, x]`, `{ ...obj, k: v }`.' },
+      { label: 'No Derived `useState`', detail: 'Compute filtered lists & totals directly during render (`useMemo` if heavy).' },
+      { label: 'Stable `key` Prop', detail: 'Use unique `item.id`, NEVER `index` in dynamic add/delete/reorder lists.' },
+      { label: 'Cleanup `useEffect`', detail: 'Return `() => controller.abort()` or `clearInterval(id)` to prevent leaks & race conditions.' },
+    ],
+  },
+  {
+    id: 'cs-wp',
+    title: 'WordPress Engineering Quick Reference',
+    badge: 'WordPress / PHP',
+    rows: [
+      { label: 'Template Hierarchy', detail: '`single-{type}.php` -> `single.php` -> `singular.php` -> `index.php`' },
+      { label: 'Hooks Rule', detail: '`add_action` executes code; `add_filter` MUST `return` the modified value!' },
+      { label: 'Query Safety', detail: 'Always `$wpdb->prepare(...)` for SQL and `wp_reset_postdata()` after custom `WP_Query`.' },
+      { label: 'Output & AJAX Security', detail: '`check_ajax_referer()` for CSRF + `esc_html` / `esc_attr` / `esc_url` for XSS!' },
+    ],
+  },
+  {
+    id: 'cs-git',
+    title: 'Git Survival & Safe Undo Commands',
+    badge: 'Git / DevOps',
+    rows: [
+      { label: '`git switch -c feat/name`', detail: 'Start clean isolated branch from updated `main`.' },
+      { label: '`git restore <file>`', detail: 'Discard local unstaged changes in a specific file.' },
+      { label: '`git revert <hash>`', detail: 'Safely undo a pushed commit on shared branches WITHOUT rewriting history!' },
+      { label: '`git diff --staged`', detail: 'Inspect exact lines before committing (catch secrets & debug logs!).' },
+    ],
+  },
+  {
+    id: 'cs-sdlc',
+    title: 'SDLC & Quality Quick Selector (SEN102/302/401)',
+    badge: 'SE Process',
+    rows: [
+      { label: 'Waterfall vs Agile Scrum', detail: 'Fixed regulated contract -> Waterfall. Evolving web/SaaS -> Agile 2-week Sprints.' },
+      { label: 'Kanban vs Scrum', detail: 'Support/bug queue -> Kanban (WIP limits). Planned feature milestones -> Scrum.' },
+      { label: 'Verification vs Validation', detail: 'Verification = Built right (specs/tests). Validation = Right product (user happy).' },
+      { label: 'Boundary Value Analysis', detail: 'Always test `min-1, min, min+1` and `max-1, max, max+1` plus null/empty!' },
+    ],
+  },
+];

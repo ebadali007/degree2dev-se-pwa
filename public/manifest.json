@@ -1,0 +1,32 @@
+{
+  "name": "Degree2Dev — SMIU BS-SE & Full-Stack Mastery",
+  "short_name": "Degree2Dev",
+  "description": "Offline-ready BS Software Engineering (SMIU 8-semester curriculum) & Full-Stack CV Skills Mastery PWA with Roman Urdu stories, situations, code anatomy, and interview simulator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "categories": ["education", "developer", "books"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

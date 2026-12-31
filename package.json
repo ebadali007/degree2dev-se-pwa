@@ -1,0 +1,23 @@
+{
+  "name": "degree2dev-se-pwa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SMIU BS Software Engineering (8 Semesters + 16 Electives) & Full-Stack CV Skills Mastery PWA with Roman Urdu stories, real-life situations, code structures, and interview prep.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "vite": "^6.1.0"
+  }
+}
